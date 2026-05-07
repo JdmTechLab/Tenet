@@ -1,7 +1,9 @@
 package org.bukkit.craftbukkit.v1_20_R1.attribute;
 
 import com.google.common.base.Preconditions;
+import com.mohistmc.forge.ForgeInjectBukkit;
 import net.minecraft.core.registries.BuiltInRegistries;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attributable;
 import org.bukkit.attribute.Attribute;
@@ -51,6 +53,17 @@ public class CraftAttributeMap implements Attributable {
     }
 
     public static Attribute fromMinecraft(String nms) {
-        return Registry.ATTRIBUTE.get(CraftNamespacedKey.fromString(nms));
+        NamespacedKey key = CraftNamespacedKey.fromString(nms);
+        if (key == null) {
+            return null;
+        }
+        Attribute attribute = Registry.ATTRIBUTE.get(key);
+        if (attribute != null) {
+            return attribute;
+        }
+        // Mohist - fall back to mod-injected attribute map. Registry.ATTRIBUTE snapshots the
+        // Attribute enum when the Registry interface is loaded, so dynamically-injected modded
+        // entries are not visible through it. See issue #3664.
+        return ForgeInjectBukkit.attributeKeys.get(key);
     }
 }
