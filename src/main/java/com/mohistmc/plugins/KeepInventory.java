@@ -3,7 +3,6 @@ package com.mohistmc.plugins;
 import com.mohistmc.MohistConfig;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
-import org.bukkit.GameRule;
 import org.bukkit.entity.Player;
 
 /**
@@ -28,9 +27,7 @@ public class KeepInventory {
             return true;
         }
         String world = bukkit_player.getWorld().getName();
-        boolean i = MohistConfig.keepinventory_global ? MohistConfig.keepinventory_inventory : MohistConfig.yml.getBoolean("keepinventory." + world + ".inventory");
-        player.getBukkitEntity().getWorld().setGameRule(GameRule.KEEP_INVENTORY, i);
-        return i;
+        return MohistConfig.keepinventory_global ? MohistConfig.keepinventory_inventory : MohistConfig.yml.getBoolean("keepinventory." + world + ".inventory");
     }
 
     public static boolean exp(net.minecraft.world.entity.player.Player player) {
@@ -55,19 +52,20 @@ public class KeepInventory {
         return i;
     }
 
-    private static boolean hasPermission(Player bukkit_player, Type type){
+    private static boolean hasPermission(Player bukkit_player, Type type) {
         if (!MohistConfig.keepinventory_permission_enable) return false;
-        return bukkit_player.hasPermission(type.permission);
+        return bukkit_player.hasPermission(type.permission());
     }
 
     enum Type {
-        INVENTORY("keepinventory.permission"),
-        EXP("keepinventory.permission");
+        INVENTORY,
+        EXP;
 
-        final String permission;
-
-        Type(String s) {
-            this.permission = s;
+        String permission() {
+            return switch (this) {
+                case INVENTORY -> MohistConfig.keepinventory_inventory_permission;
+                case EXP -> MohistConfig.keepinventory_exp_permission;
+            };
         }
     }
 }
