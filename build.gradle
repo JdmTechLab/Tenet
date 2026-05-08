@@ -151,6 +151,13 @@ project(':clean') {
             }
         }
     }
+
+    // Mohist - Gradle 8.x strict implicit-dependency check fix: compileJava reads extractMapped's output
+    afterEvaluate {
+        tasks.named('compileJava').configure {
+            dependsOn 'extractMapped'
+        }
+    }
 }
 
 def mohistDeps = {
@@ -858,6 +865,13 @@ project(':mohist') {
 
     // Since we need the modules in the bootstrap, we need to make sure they are compiled before we do each run
     afterEvaluate { prepareRuns.dependsOn(PACKED_DEPS) }
+
+    // Mohist - Gradle 8.x strict implicit-dependency check fix: compileJava reads extractMapped's output
+    afterEvaluate {
+        tasks.named('compileJava').configure {
+            dependsOn 'extractMapped'
+        }
+    }
 }
 
 //evaluationDependsOnChildren()
