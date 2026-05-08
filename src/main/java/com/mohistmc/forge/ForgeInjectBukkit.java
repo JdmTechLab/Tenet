@@ -88,6 +88,8 @@ public class ForgeInjectBukkit {
 
     public static Map<Villager.Profession, ResourceLocation> profession = new HashMap<>();
     public static Map<org.bukkit.attribute.Attribute, ResourceLocation> attributemap = new HashMap<>();
+    // Mohist - reverse lookup so CraftAttributeMap.fromMinecraft can resolve modded attribute namespaces
+    public static Map<org.bukkit.NamespacedKey, org.bukkit.attribute.Attribute> attributeKeys = new HashMap<>();
     public static Map<StatType<?>, Statistic> statisticMap = new HashMap<>();
     public static Map<net.minecraft.world.level.biome.Biome, Biome> biomeBiomeMap = new HashMap<>();
     public static Map<MobCategory, SpawnCategory> spawnCategoryMap = new HashMap<>();
@@ -104,6 +106,7 @@ public class ForgeInjectBukkit {
         addEnumEntity();
         addEnumVillagerProfession();
         addEnumArt();
+        addEnumAttribute(); // Mohist - register modded attributes so Bukkit ItemMeta does not drop them (issue #3664)
         addEnumParticle();
         addStatistic();
         addEnumEnvironment();
@@ -300,12 +303,18 @@ public class ForgeInjectBukkit {
         var registry = ForgeRegistries.ATTRIBUTES;
         for (Attribute attribute : registry) {
             ResourceLocation resourceLocation = registry.getKey(attribute);
-            if (isMods(resourceLocation)) {
-                String name = normalizeName(resourceLocation.getPath());
-                org.bukkit.attribute.Attribute ab = MohistDynamEnum.addEnum(org.bukkit.attribute.Attribute.class, name, List.of(String.class), List.of());
-                attributemap.put(ab, resourceLocation);
-                MohistMC.LOGGER.debug("Registered forge Attribute as Attribute(Bukkit) {}", ab.name());
+            if (resourceLocation == null || !isMods(resourceLocation)) {
+                continue;
             }
+            String name = normalizeName(resourceLocation.toString());
+            org.bukkit.attribute.Attribute ab = org.bukkit.attribute.Attribute.addAttribute(name, resourceLocation);
+            if (ab == null) {
+                MohistMC.LOGGER.warn("Failed to inject forge Attribute {} into Bukkit enum", resourceLocation);
+                continue;
+            }
+            attributemap.put(ab, resourceLocation);
+            attributeKeys.put(ab.getKey(), ab);
+            MohistMC.LOGGER.debug("Registered forge Attribute as Attribute(Bukkit) {}", ab.name());
         }
     }
 

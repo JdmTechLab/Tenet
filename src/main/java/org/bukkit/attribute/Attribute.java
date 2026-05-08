@@ -1,7 +1,11 @@
 package org.bukkit.attribute;
 
+import com.mohistmc.dynamicenum.MohistDynamEnum;
+import java.util.List;
+import net.minecraft.resources.ResourceLocation;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
+import org.bukkit.craftbukkit.v1_20_R1.util.CraftNamespacedKey;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -62,7 +66,7 @@ public enum Attribute implements Keyed, net.kyori.adventure.translation.Translat
      */
     ZOMBIE_SPAWN_REINFORCEMENTS("zombie.spawn_reinforcements");
 
-    private final NamespacedKey key;
+    private NamespacedKey key; // Mohist - non-final to allow modded namespace override
 
     private Attribute(String key) {
         this.key = NamespacedKey.minecraft(key);
@@ -80,4 +84,14 @@ public enum Attribute implements Keyed, net.kyori.adventure.translation.Translat
         return "attribute.name." + this.key.getKey();
     }
     // Paper end
+
+    // Mohist start - support modded attributes via dynamic enum extension (mirrors Material.addMaterial)
+    public static Attribute addAttribute(String name, ResourceLocation resourceLocation) {
+        Attribute attribute = MohistDynamEnum.addEnum(Attribute.class, name, List.of(String.class), List.of(resourceLocation.getPath()));
+        if (attribute != null) {
+            attribute.key = CraftNamespacedKey.fromMinecraft(resourceLocation);
+        }
+        return attribute;
+    }
+    // Mohist end
 }
